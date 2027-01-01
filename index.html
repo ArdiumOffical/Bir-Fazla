@@ -56,6 +56,7 @@ h1{font-size:52px;margin:0 0 8px;color:var(--amber)}#screen p{max-width:32em;whi
 #ap p{white-space:pre-line;max-width:34em;margin:12px auto}
 #tip{box-sizing:border-box;bottom:calc(60px + env(safe-area-inset-bottom,0px));left:22%;width:56%;text-align:center;font-size:14px;background:#14101ee6;border:1px solid var(--amber);border-radius:8px;padding:6px 10px;pointer-events:none}
 .death #tipb,.win #tipb{display:none}
+#lsel{position:fixed;inset:0;z-index:11;background:#05070f;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;text-align:center;padding:16px}#lsel[hidden],#warn[hidden]{display:none}#lsel h2{color:var(--amber);margin:0 0 8px}#lsel button{width:min(260px,80%);padding:12px}
 #warn{position:fixed;inset:0;z-index:11;overflow:auto;background:#05070f;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:16px 8vw;cursor:pointer}#warn h2{color:var(--amber);margin:0 0 8px;font-size:22px}#warn p{max-width:46em;margin:5px 0;font-size:15px}#warn b{color:var(--amber);min-height:1.4em;margin-top:8px;flex:none}
 #acts button.on{background:#9fd6ff;border-color:#fff;color:#05070f}
 </style></head><body>
@@ -63,7 +64,8 @@ h1{font-size:52px;margin:0 0 8px;color:var(--amber)}#screen p{max-width:32em;whi
 <div class="ui" id="clock" hidden></div><div class="ui" id="msg" aria-live="polite"></div>
 <div class="ui" id="tip" role="status" hidden></div><div class="ui" id="acts"></div><div id="grain"></div><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div id="white"></div><div class="ui" id="bat" hidden></div><div id="black"></div><div class="lid" id="lt" style="top:0"></div><div class="lid" id="lb" style="bottom:0"></div><div id="sub" role="status"></div><div id="qte"></div><div class="pops" id="p0" role="status"></div><div class="pops" id="p1" role="status"></div><div id="blind"></div><div id="stop" hidden><b></b><div id="track"><div id="zone"></div><div id="cur"></div></div><div id="info" role="status"></div></div><div id="ap" hidden></div><div id="phone" role="status" hidden></div><div id="rot" role="alert">Bu oyun yalnızca yatay ekranda oynanır.<br>Telefonu yan çevir.</div>
 <button class="ui turn" id="L" hidden>◀ Sola bak</button><button class="ui turn" id="R" hidden>Sağa bak ▶</button>
-<div id="warn" role="alertdialog" aria-label="Sağlık uyarısı"></div>
+<div id="lsel" role="dialog" aria-label="Dil / Language"><h2>Dil seç · Choose language</h2><button lang="tr" data-l="0">Türkçe</button><button lang="en" data-l="1">English</button></div>
+<div id="warn" hidden role="alertdialog" aria-label="Sağlık uyarısı"></div>
 <div class="ui menu" id="screen"><h1>Bir Fazla</h1><p id="txt">31 Aralık, 23.50. Evde yalnızsın, annen ve baban karda yolda.
 
 Gece yarısına kadar dayan. Dinle, bak, kimseye güvenme. Ağacın pili az.
@@ -530,8 +532,9 @@ $('full').onclick=()=>{if(!fsReq)return noFs();const p=fsEl()?(document.exitFull
 'Panik atak, kaygı bozukluğu, kalp veya damar hastalığı, yüksek tansiyon gibi bir rahatsızlığın varsa ya da hamileysen bu oyun sana uygun olmayabilir.¦If you have panic attacks, an anxiety disorder, heart or blood vessel disease or high blood pressure, or are pregnant, this game may not be suitable for you.',
 'Baş dönmesi, göz seğirmesi, mide bulantısı, çarpıntı, göğüs ağrısı, nefes darlığı veya yoğun korku hissedersen oyunu hemen bırak. Belirtiler geçmezse ya da göğüs ağrısı ve nefes darlığı varsa acil yardım iste (Türkiye’de 112).¦Stop at once if you feel dizzy, notice eye twitching, nausea, a racing heart, chest pain, shortness of breath or intense fear. If symptoms persist, or you have chest pain or trouble breathing, call emergency services.',
 'Aydınlık bir odada oyna, sesi orta düzeyde tut ve yorgunsan ara ver.¦Play in a lit room, keep the volume moderate and take a break if you are tired.'];
-w.innerHTML='<h2>'+pick('Sağlık uyarısı¦Health warning')+'</h2>'+TXT.map(x=>'<p>'+pick(x)+'</p>').join('')+'<b></b>';
-let ok=false;menu.inert=true;setTimeout(()=>{ok=true;w.querySelector('b').textContent=pick('Devam etmek için bir yere dokun¦Tap anywhere to continue')},5000);
+let ok=false;menu.inert=true;
+const show=()=>{w.setAttribute('aria-label',pick('Sağlık uyarısı¦Health warning'));w.innerHTML='<h2>'+pick('Sağlık uyarısı¦Health warning')+'</h2>'+TXT.map(x=>'<p>'+pick(x)+'</p>').join('')+'<b></b>';w.hidden=false;setTimeout(()=>{ok=true;w.querySelector('b').textContent=pick('Devam etmek için bir yere dokun¦Tap anywhere to continue')},5000)};
+$('lsel').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=+b.dataset.l;save();applyLang(INTRO);$('lsel').hidden=true;show()});
 const pass=()=>{if(!ok||w.hidden)return;w.hidden=true;menu.inert=false;if(fsReq&&!fsEl()){const p=fsReq.call(de);p&&p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}),()=>{})}};
 w.onclick=pass;addEventListener('keydown',pass)}
 let paused=[];document.addEventListener('visibilitychange',()=>{if(document.hidden){held=false;paused=[ac,mc,sfx].filter(c=>c&&c.state=='running');paused.forEach(c=>c.suspend())}else{paused.forEach(c=>c.state!='closed'&&c.resume());paused=[]}});
