@@ -88,9 +88,9 @@ box(10,.1,10,0x2a1a12,0,-.05,0);box(10,.1,10,0x17131a,0,3.6,0);
 for(const[x,z,w,d]of[[0,-5.1,10,.1],[0,5,10,.1],[5,0,.1,10],[-5.1,0,.1,10]])box(w,3.6,d,0x2c2433,x,1.8,z);
 
 /* masa */
-box(2.2,.08,1.2,0x6e1a20,0,.82,-2.3);for(const x of[-1,1])for(const z of[-2.8,-1.8])box(.09,.8,.09,0x301a10,x,.4,z);
+const ttop=box(2.2,.08,1.2,0x6e1a20,0,.82,-2.3);for(const x of[-1,1])for(const z of[-2.8,-1.8])box(.09,.8,.09,0x301a10,x,.4,z);
 const plate=(x,z)=>cyl(.2,.17,.03,0xd8d4c8,x,.875,z);plate(-.7,-2.3);plate(.7,-2.3);plate(0,-2.65);const p4=plate(0,-1.95);p4.visible=false;
-cyl(.04,.04,.28,0xeee0c0,0,1,-2.3);const flame=ball(.04,mat(0,0xffa030),0,1.18,-2.3);
+const wax=cyl(.04,.044,.28,0xeee0c0,0,1,-2.3);const flame=ball(.04,mat(0,0xffa030),0,1.18,-2.3);
 function chair(x,z){const g=new T.Group();box(.6,.07,.55,0x3b2214,0,.5,0,g);box(.6,.8,.07,0x3b2214,0,.9,-.25,g);for(const a of[-.25,.25])for(const b of[-.22,.22])box(.06,.5,.06,0x2a180e,a,.25,b,g);g.position.set(x,0,z);sc.add(g);return g}
 const ch=chair(0,-3.2);
 /* pencere */
@@ -98,14 +98,14 @@ box(2.2,1.6,.04,mat(0x0a1a35,0x081530),0,2,-5.02);for(const x of[-1.1,0,1.1])box
 const curt=[-1,1].map(s=>{const c=box(1.2,1.9,.06,0x4a0d14,s*1.6,2,-4.75);c.s=s;return c});
 const sg0=new T.BufferGeometry();sg0.setAttribute('position',new T.Float32BufferAttribute([...Array(60)].flatMap(()=>[rnd()*2-1,1.2+rnd()*1.6,-4.97]),3));const snow=new T.Points(sg0,new T.PointsMaterial({color:0xaabbdd,size:.028}));sc.add(snow);
 /* saat, ağaç, hediye */
-const dial=cyl(.3,.3,.06,0xcfc6a8,1.9,2.5,-5);dial.rotation.x=Math.PI/2;const hand=box(.025,.26,.02,0x111111,0,0,0);hand.geometry.translate(0,.11,0);hand.position.set(1.9,2.5,-4.95);
+const dial=cyl(.3,.3,.06,0xcfc6a8,1.9,2.5,-5);dial.rotation.x=Math.PI/2;dial.position.x=2.45;mesh(new T.TorusGeometry(.31,.028,8,32),0x2a180e,2.45,2.5,-4.97);const hand=box(.025,.26,.02,0x111111,0,0,0);hand.geometry.translate(0,.11,0);hand.position.set(2.45,2.5,-4.95);
 for(let i=0;i<3;i++)mesh(new T.ConeGeometry(.9-i*.22,1,12),0x123524,3.6,.8+i*.6,0);cyl(.12,.12,.4,0x2a180e,3.6,.2,0);
 const bulbs=[];for(let i=0;i<34;i++){const y=.45+i*.054,r=.82*(1-(y-.3)/2.5),a=i*2.3,c=[0xff2a2a,0xffc040,0x40a0ff][i%3];bulbs.push([ball(.035,mat(0,c),3.6+Math.cos(a)*r,y,Math.sin(a)*r),c])}
 mesh(new T.OctahedronGeometry(.14),mat(0,0xffd060),3.6,2.6,0);
 for(const[x,z,s,c]of[[2.8,-.7,.4,0x7a1020],[2.9,.8,.3,0x1c4a6a]]){box(s,s,s,c,x,s/2,z);box(s+.01,s+.01,.06,0xd0a040,x,s/2,z)}
 /* kapı */
 box(.02,2.6,1.4,0x000000,-5.03,1.3,0);
-const door=new T.Group();door.position.set(-4.9,0,-.7);sc.add(door);box(.1,2.6,1.4,0x4a2a18,0,1.3,.7,door);ball(.07,0xd0a040,.12,1.2,1.2,door);
+const door=new T.Group();door.position.set(-4.9,0,-.7);sc.add(door);const dm=box(.1,2.6,1.4,0x4a2a18,0,1.3,.7,door),knob=ball(.07,0xd0a040,.12,1.2,1.2,door);
 const wr=mesh(new T.TorusGeometry(.3,.09,8,24),0x1d4a2a,.09,1.9,.7,door);wr.rotation.y=Math.PI/2;
 /* ışık */
 const amb=new T.AmbientLight(0x404a70,.45);sc.add(amb);
@@ -301,10 +301,37 @@ const glow=(c,s,x,y,z,p=sc)=>{const o=new T.Sprite(new T.SpriteMaterial({map:gt,
 for(let i=0;i<26;i++){const x=-1.4+i*.112,y=3.02-Math.sin(i/25*Math.PI)*.17;ball(.07,0x123a20,x,y,-4.9);if(i%3==1){const c=[0xff3030,0xffc040,0x40b0ff][(i/3|0)%3];bulbs.push([ball(.028,mat(0,c),x,y-.05,-4.83),c])}}
 const fg=glow(0xffa040,.55,0,1.2,-2.28);
 const fcore=glow(0xfff0c0,.2,0,1.19,-2.3);
-for(const x of[-.42,.42]){cyl(.05,.03,.14,mat(0x88aacc,0x101820),x,.93,-2.05);cyl(.012,.012,.1,0x88aacc,x,.86,-2.05)}
-ball(.16,0x7a3c14,.4,.93,-2.55).scale.set(1.4,.75,1);
 const dg=new T.BufferGeometry();dg.setAttribute('position',new T.Float32BufferAttribute([...Array(660)].map((_,i)=>i%3==1?rnd()*3:rnd()*8-4),3));
 const dust=new T.Points(dg,new T.PointsMaterial({color:0xaa9878,size:.012,transparent:true,opacity:.6}));sc.add(dust);
+/* ayrıntılı dokular */
+{const std=(o)=>new T.MeshStandardMaterial(o),bump=(m,k)=>{m.normalMap=makeNormal(m.map.image,k);return m},speck=(g,w,h,n,c,a=1,b=1)=>{for(let i=0;i<n;i++)oval(g,rnd()*w,rnd()*h,a,b,c)};
+const V2=a=>a.map(([x,y])=>new T.Vector2(x,y)),lathe=(a,m,x,y,z,p)=>mesh(new T.LatheGeometry(V2(a),32),m,x,y,z,p);
+/* kapı: damarlı ahşap ve kabartma paneller */
+dm.material=bump(std({roughness:.55,map:CT(256,476,(g,w,h)=>{g.fillStyle='#5a321b';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=rnd()*w;g.strokeStyle=rnd()<.6?'#2a140840':'#8a552c30';g.lineWidth=.5+rnd()*2;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd()*10-5,h*.3,x+rnd()*10-5,h*.6,x+rnd()*6-3,h);g.stroke()}
+for(const[x,y,a,b]of[[28,30,88,170],[140,30,88,170],[28,232,88,80],[140,232,88,80],[28,340,88,108],[140,340,88,108]]){g.lineWidth=7;g.strokeStyle='#1c0d05cc';g.strokeRect(x,y,a,b);g.lineWidth=3;g.strokeStyle='#a0683890';g.strokeRect(x+6,y+6,a-12,b-12);g.fillStyle='#0002';g.fillRect(x+12,y+12,a-24,b-24)}})}),2.5);
+const brass=std({color:0xc9a24a,metalness:.6,roughness:.3});knob.material=brass;box(.02,.26,.09,brass,.06,1.16,1.2,door);
+/* kadife perde: kıvrımlar */
+const vel=std({roughness:.85,map:CT(256,256,(g,w,h)=>{for(let x=0;x<w;x++){g.fillStyle=`hsl(352,65%,${13+9*Math.sin(x/w*Math.PI*14)}%)`;g.fillRect(x,0,1,h)}speck(g,w,h,1800,'#0003',.6,2);g.fillStyle='#b08a4a';g.fillRect(0,h-16,w,4)})});
+for(const c of curt){const q=new T.BoxGeometry(1.2,1.9,.03,56,8,1),a=q.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i);a.setZ(i,a.getZ(i)+Math.sin((x+.6)/1.2*Math.PI*14)*.045*(1-y*.25))}q.computeVertexNormals();c.geometry=q;c.material=vel}
+/* masa örtüsü ve sarkan etek */
+const linen=bump(std({roughness:.95,map:CT(256,256,(g,w,h)=>{g.fillStyle='#7c1820';g.fillRect(0,0,w,h);for(let i=0;i<w;i+=3){g.fillStyle=i%2?'#0000001c':'#ffffff10';g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}speck(g,w,h,500,'#0002',2,1)})}),1.2);ttop.material=linen;
+for(const[w,x,z,r]of[[2.22,0,-1.69,0],[2.22,0,-2.91,Math.PI],[1.22,1.11,-2.3,Math.PI/2],[1.22,-1.11,-2.3,-Math.PI/2]]){const q=new T.PlaneGeometry(w,.2,60,3),a=q.attributes.position;for(let i=0;i<a.count;i++)a.setZ(i,(.1-a.getY(i))*.14*(1+Math.sin(a.getX(i)*28)));q.computeVertexNormals();const m=linen.clone();m.side=T.DoubleSide;mesh(q,m,x,.76,z).rotation.y=r}
+/* porselen tabaklar, çatal bıçak */
+const china=std({color:0xeeeae0,roughness:.2,side:T.DoubleSide}),steel=std({color:0xbfc3c8,metalness:.6,roughness:.3});
+for(const o of[...sc.children].filter(o=>o.geometry&&o.geometry.parameters&&o.geometry.parameters.radiusTop==.2)){o.geometry=new T.LatheGeometry(V2([[0,-.012],[.12,-.012],[.15,0],[.2,.018],[.205,.024],[.19,.022],[.14,.006],[0,.002]]),40);o.material=china;for(const[r,y]of[[.198,.023],[.125,.004]])mesh(new T.TorusGeometry(r,.003,6,48),brass,0,y,0,o).rotation.x=Math.PI/2;
+for(const k of[-1,1]){box(.014,.006,.2,steel,k*.25,-.012,0,o);box(k<0?.035:.024,.005,.08,steel,k*.25,-.011,-.13,o)}}
+/* kadehler */
+const glass=std({color:0xcfe0ee,transparent:true,opacity:.35,roughness:.05,metalness:.3,side:T.DoubleSide,depthWrite:false});
+for(const x of[-.42,.42]){lathe([[0,0],[.05,0],[.008,.012],[.007,.08],[.035,.1],[.052,.14],[.046,.2]],glass,x,.861,-2.05);lathe([[0,.092],[.034,.104],[.045,.132],[0,.132]],std({color:0x4a0610,roughness:.15}),x,.861,-2.05)}
+/* mum ve şamdan */
+wax.material=std({color:0xf2e6c8,roughness:.5,emissive:0x2a1a08});lathe([[0,0],[.09,0],[.085,.012],[.025,.025],[.052,.04],[.046,.046],[0,.046]],brass,0,.86,-2.3);
+for(const[a,l]of[[.3,.07],[2.2,.045],[4,.1]])ball(.011,wax.material,Math.cos(a)*.042,1.14-l/2,-2.3+Math.sin(a)*.042).scale.y=l/.022;
+cyl(.004,.004,.035,0x111111,0,1.152,-2.3);
+/* kızarmış hindi */
+const skin=bump(std({roughness:.35,map:CT(256,128,(g,w,h)=>{g.fillStyle='#9a4e18';g.fillRect(0,0,w,h);for(const c of['#5a240870','#c9781e60','#3a140450','#e8a04040'])for(let i=0;i<70;i++)oval(g,rnd()*w,rnd()*h,2+rnd()*12,1+rnd()*7,c);speck(g,w,h,500,'#2a100480')})}),3);
+lathe([[0,0],[.22,0],[.27,.025],[.25,.022],[0,.012]],china,.43,.86,-2.55).scale.z=.75;
+ball(.15,skin,.4,.95,-2.55).scale.set(1.35,.72,1);
+for(const k of[-1,1]){const d=ball(.06,skin,.54,.94,-2.55+k*.11);d.scale.set(1.7,.8,.8);d.rotation.y=-k*.35;cyl(.012,.016,.08,0xe8dcc0,.65,.955,-2.55+k*.15).rotation.z=-1.35;ball(.07,skin,.34,.93,-2.55+k*.1).scale.set(1.4,.6,.6)}}
 sc.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.geometry.computeBoundingSphere();o.castShadow=o.geometry.boundingSphere.radius>.13}});
 lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.004;
 let quiet,qv=1,deadN=0,ghost=0,ghostAt=30;
@@ -570,10 +597,10 @@ else{th.x=Math.min(1,th.x+dt/.9);G.position.lerpVectors(ring(th.a0),EXIT,th.x);G
 else if(k=='bar'){danger=.6;barStep(dt)}
 else if(k=='hunt'){danger=.8;
 if(!th.in){const away=th.fake&&th.t>th.warn;if(th.s<0){th.s=.6;const v=away?Math.max(.05,1-(th.t-th.warn)/3):1,n=Math.min(th.t,th.warn);step((.1+n*.08)*v);if(th.t<.5||away||rnd()<.4)bells(th.t<.5?.05:(.02+n*.006)*v)}
-if(away){if(th.t>th.warn+3){done();say(pick('Çıngıraklar uzaklaştı.¦The bells have faded away.'),3);next=Math.max(next,t+6)}}
+if(away){if(th.t>th.warn+3){done();next=Math.max(next,t+6)}}
 else if(th.t>th.warn){if(!hid)rush('hunt');else{th.in=true;th.u=0;G.visible=true;G.position.copy(DOORP);door.rotation.y=1.5;slam()}}}
 else{const u=th.u+=dt;if(u<1.2)TO.lerpVectors(DOORP,ring(Math.PI),u/1.2);else if(u<1.2+lap(th))TO.copy(ring(Math.PI+(u-1.2)/4.5*Math.PI*2));else TO.lerpVectors(ring(Math.PI),DOORP,Math.min(1,(u-1.2-lap(th))/1.4));
-go(TO);if(u>2.6+lap(th)){door.rotation.y=0;slam();done();say(pick('Kapı çarptı. Gitti.¦The door slammed. It’s gone.'),3)}}}
+go(TO);if(u>2.6+lap(th)){door.rotation.y=0;slam();done()}}}
 else{th.p+=dt/th.lim/(k=='window'&&wopen?.7:1);danger=th.p;const p=th.p;
 if(k=='window'){win.position.z=-4.98+p*.05;win.rotation.z=Math.sin(t*2)*.35*p;if(rnd()<dt*.7)scratch()}
 else if(k=='whisper'){if(th.s<0){th.s=2;whisper(1.2,bus)}}
