@@ -170,7 +170,7 @@ if(lv[2]&&ac.currentTime>=kickAt){kickAt=ac.currentTime+.6;const o=dest;dest=lay
 function ear(yaw){const l=ac.listener,x=-Math.sin(yaw),z=-Math.cos(yaw),glide=(p,v)=>{if(Math.abs(p.value-v)>.01)p.setTargetAtTime(v,ac.currentTime,.04)};
 if(l.forwardX){glide(l.forwardX,x);glide(l.forwardZ,z)}else{l.setPosition(0,1.55,0);l.setOrientation(x,0,z,0,1,0)}
 if(wp){const a=yaw+(th&&th.k=='whisper'?th.dir*Math.min(1,th.t/th.lim):1)*Math.PI,X=-Math.sin(a)*2.2,Z=-Math.cos(a)*2.2;if(wp.positionX){glide(wp.positionX,X);glide(wp.positionZ,Z)}else wp.setPosition(X,1.6,Z)}}
-let master,bus,cnd=true,cnext=28+rnd()*25,mbox=45+rnd()*25;
+let master,bus,cnd=true,cnext=28+rnd()*25,mbox=32+rnd()*18;
 function note(f,at,d,v,type='sine',to=dest||out,atk=Math.min(.3,d/4)){const o=ac.createOscillator(),g=ac.createGain(),x=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.001,x);g.gain.linearRampToValueAtTime(v,x+atk);g.gain.exponentialRampToValueAtTime(.001,x+d);o.connect(g).connect(to);o.start(x);o.stop(x+d)}
 function scream(){const s=ac.currentTime,e=s+1.15,sh=ac.createWaveShaper(),c=new Float32Array(512),g=ac.createGain();const k=(.8+rnd()*.5)*(rnd()<.4?1.4:1),bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=350+rnd()*500;bp.Q.value=3;bp.connect(sh);for(let i=0;i<512;i++)c[i]=Math.tanh((i/256-1)*30);sh.curve=c;
 master.gain.setValueAtTime(.1,s);master.gain.setValueAtTime(1,s+1.3);g.gain.setValueAtTime(.97,s);g.gain.setValueAtTime(.97,s+.8);g.gain.exponentialRampToValueAtTime(.001,e);sh.connect(g).connect(ac.destination);g.connect(conv);
@@ -500,7 +500,7 @@ if(WT&&win.visible){const k=win.scale.x+(WT-win.scale.x)*Math.min(1,dt*.3);win.s
 jl.color.setHex(0x8899ff);jl.distance=2.5;jl.position.set(0,1.4,-4.2);jl.intensity=off?1.1:0}
 function restart(){$('screen').className='ui menu';$('menub').hidden=$('stats').hidden=true;clearInterval(dmi);clearDots();hush();hushBg();ac.close();mode='idle';dest=null;if(hands)sc.remove(hands);th=cine=hands=null;
 t=open=beat=flash=msgT=tick=wt=fw=ev=darkT=seal=fT=fi=fh=fsh=WT=callT=cs=0;idx=1;held=hid=dopen=wopen=off=gift=byRit=p4w=hard=ritOn=finR=false;copen=cnd=true;fS=.035;bag=[];bat=18;deadN=ghost=0;
-next=25+rnd()*5;fake=7;cnext=28+rnd()*25;mbox=45+rnd()*25;callAt=245+rnd()*30;
+next=25+rnd()*5;fake=7;cnext=28+rnd()*25;mbox=32+rnd()*18;callAt=245+rnd()*30;
 p4.visible=fam.visible=win.visible=G.visible=fists.visible=false;ch.position.set(0,0,-3.2);ch.rotation.y=0;door.rotation.y=0;cam.position.copy(UP);cam.rotation.set(0,0,0);cam.userData.down=0;
 win.scale.set(1.7,1.7,.4);win.position.set(.5,1.95,-4.98);jl.intensity=0;jl.distance=1.8;jl.color.setHex(0xffd8c8);lamp.color.setHex(0xffa860);for(const p of FW.splice(0))sc.remove(p);
 $('red').style.visibility='hidden';fade(0,0);lids(0);document.body.className='';$('msg').textContent=$('sub').textContent='';$('acts').innerHTML='';$('phone').hidden=$('bat').hidden=true;
@@ -616,11 +616,23 @@ const show=()=>{w.setAttribute('aria-label',pick('Sağlık uyarısı¦Health war
 $('lsel').querySelectorAll('button').forEach(b=>b.onclick=()=>{lang=+b.dataset.l;save();applyLang(INTRO);$('lsel').hidden=true;show()});
 const pass=()=>{if(!ok||w.hidden)return;w.hidden=true;menu.inert=false;if(fsReq&&!fsEl()){const p=fsReq.call(de);p&&p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}),()=>{})}};
 w.onclick=pass;addEventListener('keydown',pass)}
-let paused=[];document.addEventListener('visibilitychange',()=>{if(document.hidden){held=false;paused=[ac,mc,sfx].filter(c=>c&&c.state=='running');paused.forEach(c=>c.suspend())}else{paused.forEach(c=>c.state!='closed'&&c.resume());paused=[]}});
+/* dokunmatik cihazda tam ekran düşerse ilk dokunuşta geri al */
+if(fsReq&&matchMedia('(pointer:coarse)').matches){$('full').style.display='none';
+addEventListener('pointerup',e=>{if(e.pointerType=='mouse'||fsEl()||!$('warn').hidden||!$('lsel').hidden)return;const p=fsReq.call(de);p&&p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}),()=>{})},true)}
+/* sayfa arkada kalınca (uygulama içi tarayıcılar dahil) tüm sesleri durdur */
+let paused=[],lastFrame=performance.now(),away=false;
+const bgOff=()=>{held=false;away=true;for(const c of[ac,mc,sfx])if(c&&c.state=='running'){c.suspend();if(!paused.includes(c))paused.push(c)}};
+const bgOn=()=>{if(document.hidden)return;away=false;paused.forEach(c=>c.state!='closed'&&c.resume());paused=[]};
+document.addEventListener('visibilitychange',()=>document.hidden?bgOff():bgOn());
+for(const n of['blur','pagehide'])addEventListener(n,bgOff);document.addEventListener('freeze',bgOff);
+for(const n of['focus','pageshow','pointerdown'])addEventListener(n,bgOn);
+/* olay gelmezse: ekrana kare çizilmiyorsa sayfa görünmüyordur */
+(function beat2(){const n=performance.now();if(away&&n-lastFrame<200&&document.hasFocus())bgOn();lastFrame=n;requestAnimationFrame(beat2)})();
+setInterval(()=>{if(performance.now()-lastFrame>1500)bgOff()},500);
 function play(dt){t+=dt;tips(dt);if(hid)under+=dt;if((t<432?t/48|0:9)!=em){em=t<432?t/48|0:9;if(!th&&rnd()<.01){egg=1;eT=0}}
 if(egg){if(th)egg=0;else if(idx==0&&!hid){unlock('find');if((eT+=dt)>3.5)egg=0}}
 if(cnd&&t>=cnext){cnd=false;held=false}if(!cnd)cOff+=dt;
-if(t>=mbox){mbox=t+23+rnd()*10;if(!callT&&(!th||th.k!='ritual'&&th.k!='fist'))bg(TRACKS[rnd()*TRACKS.length|0])}
+if(t>=mbox){mbox=t+17+rnd()*8;if(!callT&&(!th||th.k!='ritual'&&th.k!='fist'))bg(TRACKS[rnd()*TRACKS.length|0])}
 if(!ritOn&&t>=240){ritOn=true;for(let n=rnd()<.1?2:1;n--;)bag.splice(rnd()*(bag.length+1)|0,0,'ritual')}
 if((tick+=dt)>=1){tick-=1;const o=(t|0)%2;noise(.035,.3,o?3200:2300,'highpass');tone(o?1900:1400,.025,.05,'square')}
 if(S[ev]&&t>=S[ev][0])S[ev++][1]();
