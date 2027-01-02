@@ -2,6 +2,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bir Fazla</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#05070f"><meta name="apple-mobile-web-app-title" content="Bir Fazla">
 <meta name="claude:search" content="Yılbaşı gecesinde geçen, sabit bakış açılı, birinci şahıs 3D korku oyunu. Üç yöne bakar, seslere kulak verir, gerekirse masanın altına saklanırsın. Kısa, hikayeli, sesli.">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;1,500;0,800&display=swap" rel="stylesheet">
 <style>
@@ -457,13 +459,15 @@ function startBar(){if(++bars==5)unlock('abuser');const ph=t<144?0:t<288?1:2;th=
 offSum=0;held=false;G.visible=true;G.position.set(0,0,-1.35);G.rotation.y=0;noise(.5,.6,900);tone(70,.8,.6,'sawtooth',0,40);$('stop').hidden=false;newTry()}
 function newTry(){th.c=0;th.z=.08+rnd()*(.84-th.w);$('zone').style.cssText=`left:${th.z*100}%;width:${th.w*100}%`;curRun();barText()}
 /* imleç gerçek saatle, tarayıcının animasyon motorunda yürür: 3B sahne yavaşlasa da akıcı kalır */
-const BAR_LAG=50; /* ekran + dokunmatik gecikmesi payı (ms) */
+const BAR_LAG=50; /* gecikme payı (ms): dokunuş anı ile bu kadar öncesi arasında yeşile değen sayılır */
 let an=null;
 function curRun(){an&&an.cancel();th.t0=performance.now();an=$('cur').animate([{transform:'translateX(0px)'},{transform:`translateX(${$('track').clientWidth}px)`}],{duration:th.per*1000,iterations:Infinity,direction:'alternate'});an.startTime=th.t0}
 const barAt=ms=>{const u=Math.max(0,ms-th.t0)/1000/th.per%2;return u<1?u:2-u};
 function barText(msg){$('stop').querySelector('b').textContent=msg||pick('DURDUR!¦STOP!');$('info').textContent=pick('Yeşilde dokun. İsabet ¦Tap on green. Hits ')+th.ok+'/'+th.need+pick(' · Deneme ¦ · Try ')+Math.min(5,th.n+1)+'/5'}
 const barX=()=>barAt(performance.now());
-function tapBar(late,stamp){if(mode!='play'||!th||th.k!='bar'||th.wait>0||th.end!=null)return;const now=performance.now(),at=(stamp<=now&&stamp>now-500?stamp:now)-BAR_LAG,x=barAt(at),good=!late&&x>=th.z-.008&&x<=th.z+th.w+.008;th.n++;if(good)th.ok++;if(an){an.pause();an.currentTime=Math.max(0,at-th.t0)}
+function tapBar(late,stamp){if(mode!='play'||!th||th.k!='bar'||th.wait>0||th.end!=null)return;const now=performance.now(),T=stamp<=now&&stamp>now-500?stamp:now,inZone=x=>x>=th.z-.008&&x<=th.z+th.w+.008;let at=T-BAR_LAG/2,hit=false;
+for(let i=0;i<=10&&!hit;i++){const a=T-BAR_LAG/2+(i%2?1:-1)*Math.ceil(i/2)*BAR_LAG/10;if(inZone(barAt(a))){at=a;hit=true}}
+const good=!late&&hit;th.n++;if(good)th.ok++;if(an){an.pause();an.currentTime=Math.max(0,at-th.t0)}
 tone(good?880:140,.2,.2,'square');barText(pick(good?'İsabet!¦Hit!':'Iska!¦Miss!'));th.wait=.6;
 if(th.ok>=th.need)th.end=true;else if(th.n-th.ok>5-th.need){th.end=false;th.wait=.9;scream()}}
 function barStep(dt){jl.position.set(.25,1.85,-.7);jl.intensity=1.3;G.h.jaw.position.y=th.end===false?-.12:-.03;if(th.end===false)G.h.rotation.z=(rnd()-.5)*.7;
@@ -726,4 +730,5 @@ if(zoom>0){zoom=Math.max(0,zoom-dt/.7);const base=cam.aspect<1?84:64;cam.fov=bas
 if(mode=='play'){const pin=th&&th.k=='ritual';$('L').hidden=pin||idx==0;$('R').hidden=pin||idx==2;
 if(th&&th.k=='hunt'&&th.in){jlit=true;jl.color.setHex(0xff5040);jl.intensity=1.1;jl.position.set(G.position.x,1.5,G.position.z+.3)}else if(jlit){jlit=false;jl.intensity=0;jl.color.setHex(0xffd8c8)}}
 ren.render(sc,cam)});
-</script></body></html>
+</script><script>if('serviceWorker'in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
